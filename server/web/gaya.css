@@ -1,0 +1,56 @@
+:root { --biru: #1565c0; --abu: #6b7280; --garis: #d9dde3; --latar: #f6f7f9; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--latar); color: #1f2328; }
+[hidden] { display: none !important; }
+button { font: inherit; padding: .4rem .8rem; border: 1px solid var(--biru); background: var(--biru); color: #fff; border-radius: 6px; cursor: pointer; }
+button.tipis, nav button { background: transparent; color: var(--biru); }
+button.bahaya { background: #b42318; border-color: #b42318; }
+input, select, textarea { font: inherit; padding: .35rem .5rem; border: 1px solid var(--garis); border-radius: 6px; width: 100%; background: #fff; }
+label { display: flex; flex-direction: column; gap: .2rem; font-size: .9rem; }
+label.centang { flex-direction: row; align-items: center; gap: .4rem; }
+label.centang input { width: auto; }
+.redup { color: var(--abu); }
+.kecil { font-size: .8rem; }
+.galat { color: #b42318; min-height: 1.2em; }
+.spasi { flex: 1; }
+#layar-masuk { display: grid; place-items: center; min-height: 100vh; }
+.kartu-masuk { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px #0001; width: min(340px, 92vw); display: grid; gap: .8rem; }
+.kartu-masuk h1 { margin: 0; }
+header { display: flex; align-items: center; gap: .6rem; padding: .5rem 1rem; background: #fff; border-bottom: 1px solid var(--garis); flex-wrap: wrap; }
+header nav { display: flex; gap: .2rem; flex-wrap: wrap; }
+nav button { border-color: transparent; }
+nav button.aktif { background: #e8f0fb; border-color: #c9dbf3; }
+.lencana { background: #b42318; color: #fff; border-radius: 9px; padding: 0 .4rem; font-size: .75rem; }
+main { height: calc(100vh - 52px); }
+.tab { height: 100%; overflow: auto; padding: 1rem; }
+#tab-peta { display: flex; padding: 0; overflow: hidden; }
+.panel-lapisan { width: 240px; padding: 1rem; background: #fff; border-right: 1px solid var(--garis); overflow: auto; display: flex; flex-direction: column; gap: .6rem; }
+.panel-lapisan h3 { margin: 0; }
+#peta { flex: 1; }
+.lapisan { display: flex; align-items: center; gap: .5rem; }
+.lapisan input { width: auto; }
+.titik-warna { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid #0003; }
+.baris-alat { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .8rem; }
+.baris-alat select, .baris-alat input { width: auto; }
+.gulir { overflow: auto; background: #fff; border: 1px solid var(--garis); border-radius: 8px; max-height: calc(100vh - 180px); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--garis); vertical-align: top; }
+th { background: #f0f2f5; position: sticky; top: 0; }
+#tabel-aset tbody tr { cursor: pointer; }
+#tabel-aset tbody tr:hover { background: #f3f7fd; }
+.dua-kolom { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: 1.5rem; }
+.daftar-pilih { list-style: none; padding: 0; margin: 0 0 .8rem; }
+.daftar-pilih li { padding: .5rem; border-radius: 6px; cursor: pointer; display: flex; gap: .5rem; align-items: center; }
+.daftar-pilih li.aktif, .daftar-pilih li:hover { background: #e8f0fb; }
+.kisi { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .7rem; margin-bottom: .8rem; }
+.tabel-bidang input, .tabel-bidang select { min-width: 90px; }
+.kode-besar { font-family: ui-monospace, monospace; font-size: 1.4rem; letter-spacing: .15rem; }
+#gambar-qr svg { width: 260px; height: 260px; background: #fff; padding: 8px; border-radius: 8px; }
+dialog { border: none; border-radius: 12px; padding: 1.2rem; width: min(720px, 95vw); box-shadow: 0 10px 40px #0003; }
+dialog::backdrop { background: #0005; }
+.foto-baris { display: flex; gap: .5rem; flex-wrap: wrap; margin: .5rem 0; }
+.foto-baris img { height: 110px; border-radius: 6px; border: 1px solid var(--garis); }
+.maplibregl-popup-content { font-size: .85rem; max-width: 280px; }
+.maplibregl-popup-content table td { padding: .15rem .3rem; }
+.popup-foto img { width: 100%; border-radius: 4px; margin-top: .3rem; }
+@media (max-width: 760px) { .dua-kolom { grid-template-columns: 1fr; } .panel-lapisan { width: 180px; } }

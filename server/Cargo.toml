@@ -1,0 +1,40 @@
+[package]
+name = "peta-aset-server"
+version = "0.1.0"
+edition = "2024"
+description = "Server peta aset untuk STB: menyimpan data aset, foto, dan sinkron dengan HP"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", features = ["macros"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "fs", "signal", "io-util"] }
+tower-http = { version = "0.7", features = ["fs", "trace", "compression-gzip"] }
+tower = "0.5"
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v7"] }
+sha2 = "0.11"
+hex = "0.4"
+getrandom = "0.3"
+argon2 = "0.5"
+rust-embed = { version = "8", features = ["mime-guess"] }
+rust_xlsxwriter = "0.105"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+thiserror = "2"
+bytes = "1"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tempfile = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

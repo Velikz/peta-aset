@@ -1,0 +1,27 @@
+# Layanan systemd untuk server Peta Aset di STB (Armbian).
+# Pasang: sudo cp peta-aset.service /etc/systemd/system/ && sudo systemctl enable --now peta-aset
+[Unit]
+Description=Server Peta Aset
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=peta
+Group=peta
+# Folder data: database, foto, peta dasar. Sebaiknya di flashdisk/SSD USB, bukan eMMC.
+Environment=PETA_DATA=/var/lib/peta-aset
+Environment=PETA_ALAMAT=0.0.0.0:8080
+Environment=RUST_LOG=info
+ExecStart=/usr/local/bin/peta-aset-server jalan
+Restart=always
+RestartSec=3
+# Batasi memori supaya STB 2 GB tetap lega.
+MemoryMax=400M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/peta-aset
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

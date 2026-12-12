@@ -1,0 +1,76 @@
+name: Server STB
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    name: Uji server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - run: cargo test --locked
+
+  biner:
+    name: Biner ${{ matrix.target }}
+    needs: uji
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # aarch64 untuk Armbian 64-bit (B860H umumnya), armv7 untuk Armbian 32-bit.
+        target: [aarch64-unknown-linux-gnu, armv7-unknown-linux-gnueabihf]
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+          key: ${{ matrix.target }}
+      - name: Pasang cargo-zigbuild
+        run: pip install ziglang==0.13.0 cargo-zigbuild
+      - name: Bangun (glibc 2.17, cocok untuk Armbian lama maupun baru)
+        run: cargo zigbuild --release --locked --target ${{ matrix.target }}.2.17
+      - name: Kemas
+        run: |
+          mkdir -p ../keluaran
+          cp target/${{ matrix.target }}/release/peta-aset-server ../keluaran/peta-aset-server-${{ matrix.target }}
+          cp ../deploy/peta-aset.service ../deploy/cadangkan.sh ../keluaran/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peta-aset-server-${{ matrix.target }}
+          path: keluaran/
+
+  rilis:
+    name: Rilis
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: biner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: keluaran
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: keluaran/*

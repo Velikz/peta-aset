@@ -1,0 +1,66 @@
+name: Aplikasi Android
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Uji dan bangun APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Uji logika sinkron
+        run: ./gradlew -p inti test
+      - name: Bangun APK
+        run: ./gradlew :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peta-aset-apk
+          path: android/app/build/outputs/apk/release/*.apk
+
+  ujung-ke-ujung:
+    name: Uji sinkron dua HP melawan server sungguhan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bangun dan jalankan server
+        env:
+          PETA_DATA: ${{ runner.temp }}/data
+          PETA_ALAMAT: 127.0.0.1:8080
+          PETA_SANDI: sandi-uji-ci-123
+        run: |
+          cargo build --release --locked --manifest-path server/Cargo.toml
+          ./server/target/release/peta-aset-server atur-sandi
+          ./server/target/release/peta-aset-server > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8080/kesehatan && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/server.log"; exit 1
+      - name: Uji dua HP
+        working-directory: android
+        env:
+          PETA_UJI_URL: http://127.0.0.1:8080
+          PETA_UJI_SANDI: sandi-uji-ci-123
+        run: ./gradlew -p inti test --rerun-tasks

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peta Aset</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="gaya.css">
+  <script src="vendor/pmtiles.js"></script>
+</head>
+<body>
+  <section id="layar-masuk" hidden>
+    <form id="form-masuk" class="kartu-masuk">
+      <h1>Peta Aset</h1>
+      <p class="redup">Masuk sebagai admin</p>
+      <label>Sandi <input type="password" name="sandi" autocomplete="current-password" required autofocus></label>
+      <button type="submit">Masuk</button>
+      <p id="galat-masuk" class="galat" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="aplikasi" hidden>
+    <header>
+      <strong class="judul">Peta Aset</strong>
+      <nav>
+        <button data-tab="peta" class="aktif">Peta</button>
+        <button data-tab="tabel">Tabel</button>
+        <button data-tab="jenis">Jenis data</button>
+        <button data-tab="perangkat">HP lapangan</button>
+        <button data-tab="konflik">Konflik <span id="jumlah-konflik" class="lencana" hidden></span></button>
+      </nav>
+      <span class="spasi"></span>
+      <span id="info-server" class="redup"></span>
+      <button id="tombol-keluar" class="tipis">Keluar</button>
+    </header>
+
+    <main>
+      <section id="tab-peta" class="tab">
+        <aside class="panel-lapisan">
+          <h3>Lapisan</h3>
+          <div id="daftar-lapisan"></div>
+          <hr>
+          <label>Tambah titik
+            <select id="jenis-tambah"></select>
+          </label>
+          <button id="tombol-tambah">Klik peta untuk menambah</button>
+          <p class="redup kecil">Atau tambahkan dari HP di lapangan.</p>
+        </aside>
+        <div id="peta"></div>
+      </section>
+
+      <section id="tab-tabel" class="tab" hidden>
+        <div class="baris-alat">
+          <select id="jenis-tabel"></select>
+          <input id="cari-tabel" type="search" placeholder="Cari kode atau isian">
+          <span class="spasi"></span>
+          <span class="redup">Ekspor:</span>
+          <button data-ekspor="xlsx">Excel</button>
+          <button data-ekspor="csv">CSV</button>
+          <button data-ekspor="kml">KML</button>
+          <button data-ekspor="geojson">GeoJSON</button>
+          <button data-ekspor="gpx">GPX</button>
+        </div>
+        <div class="gulir"><table id="tabel-aset"></table></div>
+        <p id="ringkas-tabel" class="redup"></p>
+      </section>
+
+      <section id="tab-jenis" class="tab" hidden>
+        <div class="dua-kolom">
+          <div>
+            <h3>Jenis data</h3>
+            <ul id="daftar-jenis" class="daftar-pilih"></ul>
+            <button id="tombol-jenis-baru">Jenis data baru</button>
+          </div>
+          <form id="form-jenis" hidden>
+            <h3 id="judul-form-jenis"></h3>
+            <div class="kisi">
+              <label>Kode (2–5 huruf besar) <input name="kode" required pattern="[A-Z]{2,5}"></label>
+              <label>Nama <input name="nama" required></label>
+              <label>Warna <input name="warna" type="color"></label>
+              <label>Tampil mulai zoom <input name="zoom_min" type="number" min="0" max="22" step="1"></label>
+              <label>Urutan <input name="urutan" type="number" step="1"></label>
+              <label class="centang"><input name="aktif" type="checkbox"> Aktif</label>
+            </div>
+            <h4>Isian</h4>
+            <table class="tabel-bidang">
+              <thead><tr><th>Kunci</th><th>Label</th><th>Tipe</th><th>Wajib</th><th>Pilihan (pisahkan dengan koma)</th><th></th></tr></thead>
+              <tbody id="bidang-jenis"></tbody>
+            </table>
+            <button type="button" id="tombol-tambah-bidang">Tambah isian</button>
+            <p class="redup kecil">Mengganti kunci isian yang sudah dipakai membuat data lama tidak tampil di kolom itu. Ubah label saja bila hanya ingin mengganti nama.</p>
+            <div class="baris-alat">
+              <button type="submit">Simpan jenis data</button>
+              <span id="pesan-jenis" role="status"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-perangkat" class="tab" hidden>
+        <div class="dua-kolom">
+          <div>
+            <h3>Pasangkan HP baru</h3>
+            <p>Buka aplikasi Peta Aset di HP, pilih <b>Pindai QR</b>, lalu arahkan kamera ke kode di bawah. Kode berlaku 15 menit dan hanya sekali pakai.</p>
+            <button id="tombol-pasang">Buat kode QR</button>
+            <div id="kotak-qr" hidden>
+              <div id="gambar-qr"></div>
+              <p>Kode manual: <b id="kode-pasang" class="kode-besar"></b></p>
+              <p class="redup">Alamat server: <span id="url-pasang"></span></p>
+              <p id="sisa-waktu" class="redup"></p>
+            </div>
+          </div>
+          <div>
+            <h3>HP terpasang</h3>
+            <table id="tabel-perangkat"></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-konflik" class="tab" hidden>
+        <h3>Perubahan yang bertabrakan</h3>
+        <p class="redup">Muncul bila dua pihak mengubah aset yang sama. Versi terbaru sudah dipakai; versi yang tertimpa ada di sini untuk diperiksa.</p>
+        <table id="tabel-konflik"></table>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dialog-aset">
+    <form id="form-aset" method="dialog">
+      <h3 id="judul-aset"></h3>
+      <div class="kisi">
+        <label>Lintang <input name="lat" type="number" step="any" required></label>
+        <label>Bujur <input name="lon" type="number" step="any" required></label>
+      </div>
+      <div id="isian-aset" class="kisi"></div>
+      <div id="foto-aset" class="foto-baris"></div>
+      <p id="galat-aset" class="galat" role="alert"></p>
+      <div class="baris-alat">
+        <button type="submit" value="simpan">Simpan</button>
+        <button type="button" id="tombol-batal-aset" class="tipis">Batal</button>
+        <span class="spasi"></span>
+        <a id="tautan-gmaps" target="_blank" rel="noopener">Buka di Google Maps</a>
+        <button type="button" id="tombol-hapus-aset" class="bahaya">Hapus</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

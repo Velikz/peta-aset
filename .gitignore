@@ -1,0 +1,18 @@
+# Rust
+/server/target/
+/server/data/
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+
+# Data uji dan rahasia
+*.db
+*.db-wal
+*.db-shm
+.env
